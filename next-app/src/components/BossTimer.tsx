@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useText } from "@/lib/lang-store";
 import { GAP_MINUTES, ROUND_MINUTES, spawnFromClock, spawnFromMinutesLeft } from "@/lib/timer";
 import { setTimer, useTimers } from "@/lib/timer-store";
 import TimerText from "./TimerText";
@@ -6,62 +7,57 @@ import TimerText from "./TimerText";
 /** กรอกเวลาที่เห็นในหน้าต่างแข่งล่าบอส แล้วนับถอยหลังให้ */
 export default function BossTimer({ bossId }: { bossId: string }) {
   const spawnAt = useTimers()[bossId];
+  const { timer } = useText();
   const [clock, setClock] = useState("");
   const [left, setLeft] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<"clock" | "minutes" | null>(null);
 
-  function save(event: FormEvent, time: number | null, problem: string) {
+  function save(event: FormEvent, time: number | null, problem: "clock" | "minutes") {
     event.preventDefault();
     if (time === null) return setError(problem);
     setTimer(bossId, time);
     setClock("");
     setLeft("");
-    setError("");
+    setError(null);
   }
 
   return (
     <div className="timer">
-      <div className="mono-label">
-        เวลาบอส · แข่ง {ROUND_MINUTES} นาที · เกิดทุก {GAP_MINUTES.min}–{GAP_MINUTES.max} นาที
-      </div>
+      <div className="mono-label">{timer.title(ROUND_MINUTES, GAP_MINUTES.min, GAP_MINUTES.max)}</div>
       {spawnAt !== undefined && (
         <div className="timer-now">
           <b>
             <TimerText spawnAt={spawnAt} />
           </b>
           <button type="button" className="chip" onClick={() => setTimer(bossId, null)}>
-            ล้างเวลา
+            {timer.clear}
           </button>
         </div>
       )}
       <div className="timer-forms">
-        <form onSubmit={(e) => save(e, spawnFromClock(clock, Date.now()), "ใส่เวลาแบบ 23:11")}>
+        <form onSubmit={(e) => save(e, spawnFromClock(clock, Date.now()), "clock")}>
           <label>
-            เกิดเวลา
+            {timer.spawnsAt}
             <input inputMode="numeric" placeholder="23:11" value={clock} onChange={(e) => setClock(e.target.value)} />
           </label>
           <button type="submit" className="chip">
-            จับเวลา
+            {timer.start}
           </button>
         </form>
-        <form
-          onSubmit={(e) =>
-            save(e, spawnFromMinutesLeft(left, Date.now()), `ใส่จำนวนนาที 1–${ROUND_MINUTES}`)
-          }
-        >
+        <form onSubmit={(e) => save(e, spawnFromMinutesLeft(left, Date.now()), "minutes")}>
           <label>
-            กำลังแข่ง เหลือ
+            {timer.racingLeft}
             <input inputMode="numeric" placeholder="26" value={left} onChange={(e) => setLeft(e.target.value)} />
-            นาที
+            {timer.unit}
           </label>
           <button type="submit" className="chip">
-            จับเวลา
+            {timer.start}
           </button>
         </form>
       </div>
       {error && (
         <div className="timer-error" role="alert">
-          {error}
+          {error === "clock" ? timer.badClock : timer.badMinutes(ROUND_MINUTES)}
         </div>
       )}
     </div>

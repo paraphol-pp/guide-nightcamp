@@ -1,3 +1,8 @@
+/** ทางเข้าดันเจี้ยนที่ไม่มีในรายการแมพ (ไม่มีบอส): ชื่อไทย -> ชื่อที่หน้าต่างเกมภาษาอังกฤษใช้ */
+export const ENTRANCES_EN: Readonly<Record<string, string>> = {
+  "ไร่ฟักทอง": "Pumpkin Patch",
+};
+
 // ชื่อแมพและย่านย่อยภาษาอังกฤษจากวิกิของเกม: id -> [ชื่อแมพ, ย่านคั่นด้วย "/"]
 export const MAPS_EN: Readonly<Record<string, readonly [name: string, zones: string]>> = {
   roots2: ["Venom Root Cave B2 · Heart",""],

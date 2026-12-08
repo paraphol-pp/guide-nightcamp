@@ -76,7 +76,8 @@ h1{margin:2px 0 0;font-size:21px;font-weight:600;letter-spacing:-.01em;line-heig
 .d-body{display:flex;flex-direction:column;gap:14px;margin-top:12px}
 .d-info{display:flex;flex-direction:column;gap:12px;min-width:0}
 figure{margin:0}
-.mapbox{position:relative;width:100%;aspect-ratio:var(--ratio);border:1px solid var(--hair-strong);border-radius:10px;overflow:hidden;background:#05070b;line-height:0}
+/* กรอบแผนที่สัดส่วนเดียวกันทุกภาพ (ภาพจริงต่างกันไม่ถึง 1%) กรอบจึงไม่เปลี่ยนขนาดตามภูมิภาค */
+.mapbox{position:relative;width:100%;aspect-ratio:893/548;border:1px solid var(--hair-strong);border-radius:10px;overflow:hidden;background:#05070b;line-height:0}
 .mapbox img{width:100%;height:100%;display:block}
 .mapbox svg{position:absolute;inset:0;width:100%;height:100%}
 .ring{fill:rgb(239 68 68/.12);stroke:var(--red);stroke-width:3}
@@ -177,7 +178,7 @@ kbd{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;border:1px so
   .d-map{min-height:0;min-width:0}
   .d-map figure{height:100%;display:flex;flex-direction:column}
   .mapfit{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
-  .mapbox{width:min(100cqw,calc(100cqh * var(--ratio)))}
+  .mapbox{width:min(100cqw,calc(100cqh * 893 / 548))}
   /* เผื่อจอเตี้ยมาก: เลื่อนในคอลัมน์นี้แทนการเลื่อนทั้งหน้า */
   .d-info{min-height:0;overflow:auto;gap:10px}
 }
@@ -206,4 +207,29 @@ kbd{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;border:1px so
   .timer input{height:24px}
   .spot-info{margin-top:3px;line-height:1.4}
   .fact-sub{display:none}
+}
+
+/* จอคอม: หัวการ์ดและคำบรรยายใต้แผนที่สูงเท่ากันทุกบอส กรอบแผนที่จึงอยู่กับที่ตอนเปลี่ยนตัว (ต้องอยู่ท้ายไฟล์) */
+@media (min-width:1000px) and (min-height:560px){
+  .d-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+  .badges{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+  .d-head h2,.d-en{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .d-head h2{line-height:28px}
+  .d-head h2.long{font-size:15px}
+  .facts{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,.85fr) minmax(0,1.05fr)}
+  .fact b,figcaption>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  /* line-height ตายตัว: บรรทัดภาษาไทยกับอังกฤษจะได้สูงเท่ากัน */
+  .fact b{line-height:20px}
+  .fact-sub{font-size:11px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* ชื่อช่องสูงคงที่สองบรรทัด: ถ้าชื่อหลักยาวจนใช้ครบ ชื่ออังกฤษกำกับจะถูกซ่อน (ชี้เมาส์ดูได้) */
+  .spot-name{height:42px;overflow:hidden}
+  figcaption{flex:none;height:36px}
+}
+
+@media (min-width:1000px) and (max-width:1199px) and (min-height:560px){
+  .d-head{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:14px;align-items:start}
+  .badges{gap:5px}
+  .badges .tag{padding:2px 7px}
+  .d-head h2.long{font-size:14.5px}
+  .facts{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
 }

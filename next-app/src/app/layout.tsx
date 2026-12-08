@@ -10,9 +10,10 @@ import "@fontsource/geist-mono/500.css";
 import "./globals.css";
 import type { Metadata } from "next";
 
+// ชื่อแท็บอยู่ใน SiteHeader เพราะเปลี่ยนตามภาษาที่เลือก
 export const metadata: Metadata = {
-  title: "Night Camp · บอสเกิดที่ไหน",
-  description: "ค้นหาว่าบอสใน Night Camp เกิดที่แมพไหน (เว็บแฟนเมด ไม่เกี่ยวข้องกับทีมพัฒนาเกม)",
+  description:
+    "ค้นหาว่าบอสใน Night Camp เกิดที่แมพไหน · Find where Night Camp bosses spawn (เว็บแฟนเมด / unofficial fan site)",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,4 +1,5 @@
 import { useRef, type CSSProperties } from "react";
+import { useText } from "@/lib/lang-store";
 
 interface Props {
   value: string;
@@ -7,6 +8,7 @@ interface Props {
 
 export default function SearchBox({ value, onChange }: Props) {
   const input = useRef<HTMLInputElement>(null);
+  const { search } = useText();
 
   return (
     <>
@@ -20,15 +22,15 @@ export default function SearchBox({ value, onChange }: Props) {
           id="q"
           type="search"
           autoComplete="off"
-          placeholder="เช่น อิกนิส, กังหันลมร้างริมผา, ทางลงไร่ฟักทอง, Lv 68"
-          aria-label="ค้นหาบอสหรือแมพ"
+          placeholder={search.placeholder}
+          aria-label={search.label}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
         <button
           id="clr"
           type="button"
-          aria-label="ล้างคำค้น"
+          aria-label={search.clear}
           onClick={() => {
             onChange("");
             input.current?.focus();
@@ -38,7 +40,7 @@ export default function SearchBox({ value, onChange }: Props) {
         </button>
       </div>
       <div className="hint rise" style={{ "--i": 1 } as CSSProperties}>
-        ค้นได้จากชื่อบอส (ไทย/อังกฤษ), ชื่อแมพ, ชื่อย่านย่อย, ภูมิภาค หรือเลเวล · มีคำว่า “ย่าน” นำหน้าก็หาเจอ
+        {search.hint}
       </div>
     </>
   );

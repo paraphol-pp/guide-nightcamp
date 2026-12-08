@@ -1,8 +1,10 @@
 import { Fragment, type CSSProperties } from "react";
 import { REGIONS } from "@/data/regions";
 import type { Boss } from "@/data/types";
-import { bossName } from "@/lib/display";
+import { bossName, bossSubName, mapName, regionName } from "@/lib/display";
+import { useLang } from "@/lib/lang-store";
 import type { SearchResult } from "@/lib/search";
+import { TEXT, type Lang } from "@/lib/text";
 import { useTimers } from "@/lib/timer-store";
 import TimerText from "./TimerText";
 
@@ -14,28 +16,34 @@ interface Props {
   onPick: (result: SearchResult) => void;
 }
 
-function mapSummary({ maps }: Boss): string {
-  if (!maps.length) return "ยังไม่มีแมพในวิกิ";
-  return maps.length === 1 ? maps[0].th : `${maps.length} แมพ · เช่น ${maps[0].th}`;
+function mapSummary({ maps }: Boss, lang: Lang): string {
+  const { list } = TEXT[lang];
+  if (!maps.length) return list.noMap;
+  const first = mapName(maps[0], lang);
+  return maps.length === 1 ? first : list.manyMaps(maps.length, first);
 }
 
 export default function BossList({ results, total, query, selectedId, onPick }: Props) {
   const timers = useTimers();
+  const lang = useLang();
+  const { list } = TEXT[lang];
 
   return (
     <div className="results rise" style={{ "--i": 2 } as CSSProperties}>
       <div className="mono-label" style={{ marginBottom: 6 }}>
-        {`${results.length} / ${total} บอส`}
+        {list.count(results.length, total)}
       </div>
-      <section className="list" aria-label="รายชื่อบอส">
+      <section className="list" aria-label={list.label}>
         {results.length === 0 && (
           <div className="empty">
-            ไม่เจอที่ตรงกับ “{query}”<br />
-            ลองพิมพ์สั้นลง เช่น ชื่อแมพคำเดียว หรือกดล้างตัวกรองภูมิภาคด้านบน
+            {list.noMatch(query)}
+            <br />
+            {list.tryShorter}
           </div>
         )}
         {results.map((result) => {
           const { boss } = result;
+          const subName = bossSubName(boss, lang);
           return (
             <button
               key={boss.id}
@@ -45,19 +53,19 @@ export default function BossList({ results, total, query, selectedId, onPick }: 
               onClick={() => onPick(result)}
             >
               <div className="row1">
-                <span className="nm">{bossName(boss)}</span>
+                <span className="nm">{bossName(boss, lang)}</span>
                 <span className="lv">Lv {boss.lv}</span>
               </div>
-              {boss.th && boss.en && (
-                <div style={{ marginTop: 3, fontSize: 13.5, color: "#d4d4d4", fontWeight: 500 }}>{boss.en}</div>
+              {subName && (
+                <div style={{ marginTop: 3, fontSize: 13.5, color: "#d4d4d4", fontWeight: 500 }}>{subName}</div>
               )}
-              <div className="mp">{mapSummary(boss)}</div>
+              <div className="mp">{mapSummary(boss, lang)}</div>
               {boss.regions.length > 0 && (
                 <div>
                   {boss.regions.map((id, i) => (
                     <Fragment key={id}>
                       {i > 0 && " "}
-                      <span className={`tag ${REGIONS[id].cls}`}>{REGIONS[id].tab}</span>
+                      <span className={`tag ${REGIONS[id].cls}`}>{regionName(REGIONS[id], lang)}</span>
                     </Fragment>
                   ))}
                 </div>

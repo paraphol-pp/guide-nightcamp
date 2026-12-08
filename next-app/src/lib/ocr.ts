@@ -16,7 +16,7 @@ async function startWorker(): Promise<Worker> {
   const { createWorker, OEM, PSM } = await import("tesseract.js");
   const dir = new URL("ocr", window.location.href).href;
   const probe = await fetch(`${dir}/worker.min.js`, { method: "HEAD" });
-  if (!probe.ok) throw new Error("ไม่พบไฟล์ตัวอ่านภาพ (public/ocr) ให้ปิดแล้วเปิด npm run dev ใหม่");
+  if (!probe.ok) throw new Error("missing-files"); // หน้าเว็บแปลรหัสนี้เป็นข้อความ
 
   const started = await new Promise<Worker>((resolve, reject) => {
     createWorker(["tha", "eng"], OEM.LSTM_ONLY, {
@@ -36,7 +36,7 @@ function draw(source: ImageBitmap, from: Box, width: number, height: number, fil
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) throw new Error("เบราว์เซอร์นี้อ่านภาพไม่ได้");
+  if (!context) throw new Error("no-canvas");
   context.imageSmoothingQuality = "high";
   context.filter = filter;
   context.drawImage(source, from.x, from.y, from.width, from.height, 0, 0, width, height);
