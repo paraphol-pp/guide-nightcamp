@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- static export: ใช้ <img> ธรรมดา */
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { ART_WIDTH, REGION_ART, type RegionArt } from "@/data/region-art";
 import { REGIONS, ZOOM } from "@/data/regions";
 import type { Boss, GameMap } from "@/data/types";
 import { mapName, mapPosition, regionName } from "@/lib/display";
@@ -32,24 +33,28 @@ interface ShotProps {
   children: ReactNode;
   caption: ReactNode;
   action?: ReactNode;
+  legend?: RegionArt["legend"];
 }
 
-/** ภาพ + ชั้น SVG ที่ย่อขยายพอดีกับพื้นที่ที่เหลือ (กรอบใช้สัดส่วนเดียวกันทุกภาพ กำหนดใน CSS) */
-function Shot({ src, alt, width, height, children, caption, action }: ShotProps) {
+/**
+ * ภาพ + ชั้น SVG ในกรอบเดียวกัน: จอคอมกรอบกินพื้นที่ที่เหลือทั้งหมด
+ * ภาพ (object-fit: contain) กับ SVG (meet) จัดกลางด้วยกติกาเดียวกัน วงจึงตรงกับภาพทุกขนาด
+ */
+function Shot({ src, alt, width, height, children, caption, action, legend }: ShotProps) {
   return (
-    <figure>
+    <figure className={legend && `legend-${legend}`}>
       <div className="mapfit">
-        <div className="mapbox">
+        <div className="mapbox" style={{ "--ratio": width / height } as CSSProperties}>
           {/* key: เน็ตช้าก็ไม่มีวงแดงของแมพใหม่ทับภาพเก่า ส่วนภาพที่โหลดแล้ว decoding="sync" ให้ขึ้นพร้อมวงทันที */}
           <img key={src} src={src} alt={alt} width={width} height={height} decoding="sync" />
-          <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+          <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
             {children}
           </svg>
         </div>
       </div>
       <figcaption>
         <span>{caption}</span>
-        {action}
+        <div className="map-actions">{action}</div>
       </figcaption>
     </figure>
   );
@@ -59,39 +64,41 @@ function Shot({ src, alt, width, height, children, caption, action }: ShotProps)
 export default function RegionMap({ boss, mapIndex, action }: { boss: Boss; mapIndex: number; action?: ReactNode }) {
   const map = boss.maps[mapIndex];
   const region = REGIONS[map.region];
-  const selected = mapPosition(region, map);
+  const art = REGION_ART[map.region];
+  const selected = mapPosition(art, map);
   const lang = useLang();
   const { figure } = TEXT[lang];
   const tab = regionName(region, lang);
 
   return (
     <Shot
-      src={region.img}
+      src={art.img}
       alt={figure.alt(tab)}
-      width={region.w}
-      height={region.h}
+      width={ART_WIDTH}
+      height={art.h}
+      legend={art.legend}
       action={action}
       caption={
         <>
-          {figure.caption(tab)}
-          {boss.maps.length > 1 && figure.others}
+          {figure.caption}
+          {boss.maps.length > 1 && <span className="legend-more">{figure.others}</span>}
         </>
       }
     >
       {boss.maps.map((other, i) => {
         if (other.region !== map.region || i === mapIndex) return null;
-        const p = mapPosition(region, other);
+        const p = mapPosition(art, other);
         return (
           <Fragment key={other.id}>
-            <Ring cx={p.x} cy={p.y} rx={region.rx} ry={region.ry} variant="dim" />
-            <text className="bnum" x={p.x - region.rx + 10} y={p.y - region.ry + 14}>
+            <Ring cx={p.x} cy={p.y} rx={art.rx} ry={art.ry} variant="dim" />
+            <text className="bnum" x={p.x - art.rx + 10} y={p.y - art.ry + 14}>
               {i + 1}
             </text>
           </Fragment>
         );
       })}
-      <Ring cx={selected.x} cy={selected.y} rx={region.rx + 4} ry={region.ry + 4} />
-      <text className="bnum" x={selected.x - region.rx + 6} y={selected.y - region.ry + 10}>
+      <Ring cx={selected.x} cy={selected.y} rx={art.rx + 4} ry={art.ry + 4} />
+      <text className="bnum" x={selected.x - art.rx + 6} y={selected.y - art.ry + 10}>
         {mapIndex + 1}
       </text>
     </Shot>

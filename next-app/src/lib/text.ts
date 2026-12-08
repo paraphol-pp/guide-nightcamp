@@ -59,6 +59,11 @@ const th = {
     clickSpot: (name: string) => `คลิกช่อง **${name}** ตามวงบนภาพ`,
     travel: "กดปุ่มเหลือง **“นำทางไปที่นี่”** เกมจะวาร์ปและพาไปเอง",
   },
+  panel: {
+    title: "รายละเอียดแมพ",
+    collapse: "ย่อ",
+    expand: "ขยาย",
+  },
   maps: {
     many: (count: number) => `แมพที่บอสตัวนี้เกิดได้ (${count}) · กดเพื่อดูวงแดง`,
     one: "แมพที่บอสเกิด",
@@ -67,13 +72,15 @@ const th = {
   },
   figure: {
     alt: (tab: string) => `แผนที่${tab}`,
-    caption: (tab: string) => `แผนที่แท็บ “${tab}” · วงแดงทึบ = ช่องที่เลือก`,
-    others: " · วงจาง = ช่องอื่นที่บอสตัวนี้เดินไปเกิดได้",
+    caption: "วงทึบ = ช่องที่เลือก",
+    others: "วงจาง = ช่องอื่น",
+    fullscreen: "เต็มจอ",
+    exitFullscreen: "ออกจากเต็มจอ (Esc)",
     zoomAlt: (name: string) => `ภาพซูมช่อง ${name}`,
     zoomCaption: (name: string) => `ภาพซูมจากเกม · ช่อง ${name}`,
   },
   timer: {
-    title: (round: number, min: number, max: number) => `เวลาบอส · แข่ง ${round} นาที · เกิดทุก ${min}–${max} นาที`,
+    title: (round: number, min: number, max: number) => `แข่ง ${round} นาที · เกิดทุก ${min}–${max} นาที`,
     spawnsAt: "เกิดเวลา",
     racingLeft: "กำลังแข่ง เหลือ",
     unit: "นาที",
@@ -136,7 +143,7 @@ const en: Text = {
   header: {
     heading: "Which map is this boss on?",
     intro: (total, withMap) =>
-      `Type a boss name, or the map or area shown in the Boss Race window, and look for the red circle. (${total} bosses from the game wiki, ${withMap} with maps)`,
+      `Type a boss, map or area from the Boss Race window, then find the red circle. (${total} wiki bosses, ${withMap} mapped)`,
     pill: "Never touches the game",
   },
   footer: {
@@ -183,6 +190,11 @@ const en: Text = {
     clickSpot: (name) => `Click the circled **${name}** tile`,
     travel: "Press the yellow travel button; the game takes you there",
   },
+  panel: {
+    title: "Map details",
+    collapse: "Collapse",
+    expand: "Expand",
+  },
   maps: {
     many: (count) => `Spawn maps (${count}) · click to circle`,
     one: "Where it spawns",
@@ -191,8 +203,10 @@ const en: Text = {
   },
   figure: {
     alt: (tab) => `${tab} map`,
-    caption: (tab) => `“${tab}” map tab · solid red circle = selected tile`,
-    others: " · faint = other possible tiles",
+    caption: "Solid = selected",
+    others: "Faint = other tiles",
+    fullscreen: "Full screen",
+    exitFullscreen: "Exit full screen (Esc)",
     zoomAlt: (name) => `Close-up of ${name}`,
     zoomCaption: (name) => `In-game close-up · ${name}`,
   },

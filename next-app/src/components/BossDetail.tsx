@@ -1,22 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { REGION_ART } from "@/data/region-art";
 import { REGIONS, ZOOM } from "@/data/regions";
 import type { Boss, GameMap } from "@/data/types";
 import { bossName, bossSubName, entranceName, mapName, regionName, respawnText, shortLevel } from "@/lib/display";
 import { useLang, useText } from "@/lib/lang-store";
 import { TEXT } from "@/lib/text";
 import BossTimer from "./BossTimer";
+import FullscreenButton from "./FullscreenButton";
+import InfoPanel from "./InfoPanel";
 import MapList from "./MapList";
 import RegionMap, { ZoomFigure } from "./RegionMap";
 import Rich from "./Rich";
 
 /** ชื่อยาวเกินนี้ใช้ตัวอักษรเล็กลง เพื่อให้อยู่ในบรรทัดเดียว */
-const LONG_NAME = 36;
+const LONG_NAME = 32;
 
 let preloaded: HTMLImageElement[] | undefined;
 
 /** โหลดภาพแผนที่ไว้ล่วงหน้า (และถือไว้ไม่ให้ถูกทิ้ง) เปลี่ยนภูมิภาคแล้วภาพขึ้นได้ทันที */
 function preloadMaps() {
-  preloaded ??= [...Object.values(REGIONS), ...Object.values(ZOOM)].map(({ img }) => {
+  preloaded ??= [...Object.values(REGION_ART), ...Object.values(ZOOM)].map(({ img }) => {
     const image = new Image();
     image.src = img;
     return image;
@@ -90,34 +93,39 @@ function Facts({ boss, map }: { boss: Boss; map: GameMap }) {
   );
 }
 
-/** แผนที่ใหญ่ด้านซ้าย + เวลา แมพ และวิธีไปด้านขวา */
+/** แผนที่ใหญ่ด้านซ้าย + แผงรายชื่อแมพและวิธีไปด้านขวา */
 function MapSection({ boss, mapIndex, query, onPickMap }: Props) {
   const map = boss.maps[mapIndex];
   const { detail } = useText();
   /** id ของแมพที่กำลังดูภาพซูม: เปลี่ยนแมพแล้วกลับมาเป็นภาพภูมิภาคเอง */
   const [zoomedId, setZoomedId] = useState<string | null>(null);
   const zoomed = zoomedId === map.id;
+  const mapArea = useRef<HTMLDivElement>(null);
 
-  const zoomToggle = ZOOM[map.id] && (
-    <button type="button" className="chip" onClick={() => setZoomedId(zoomed ? null : map.id)}>
-      {zoomed ? detail.back : detail.zoom}
-    </button>
+  const actions = (
+    <>
+      {ZOOM[map.id] && (
+        <button type="button" className="chip" onClick={() => setZoomedId(zoomed ? null : map.id)}>
+          {zoomed ? detail.back : detail.zoom}
+        </button>
+      )}
+      <FullscreenButton target={mapArea} />
+    </>
   );
 
   return (
     <div className="d-body">
-      <div className="d-map">
+      <div ref={mapArea} className="d-map">
         {zoomed ? (
-          <ZoomFigure map={map} action={zoomToggle} />
+          <ZoomFigure map={map} action={actions} />
         ) : (
-          <RegionMap boss={boss} mapIndex={mapIndex} action={zoomToggle} />
+          <RegionMap boss={boss} mapIndex={mapIndex} action={actions} />
         )}
       </div>
-      <div className="d-info">
-        <BossTimer key={boss.id} bossId={boss.id} />
+      <InfoPanel>
         <MapList boss={boss} mapIndex={mapIndex} query={query} onPick={onPickMap} />
         <RouteSteps map={map} />
-      </div>
+      </InfoPanel>
     </div>
   );
 }
@@ -144,7 +152,8 @@ export default function BossDetail(props: Props) {
             </span>
             {boss.regions.map((id) => (
               <span key={id} className={`tag ${REGIONS[id].cls}`}>
-                {lang === "th" ? `${REGIONS[id].tab} · ${REGIONS[id].en}` : REGIONS[id].en}
+                {lang === "th" ? REGIONS[id].tab : REGIONS[id].en}
+                {lang === "th" && <span className="tag-en"> · {REGIONS[id].en}</span>}
               </span>
             ))}
           </div>
@@ -157,6 +166,7 @@ export default function BossDetail(props: Props) {
             </div>
           )}
         </div>
+        {map && <BossTimer key={boss.id} bossId={boss.id} />}
         {map && <Facts boss={boss} map={map} />}
       </div>
 

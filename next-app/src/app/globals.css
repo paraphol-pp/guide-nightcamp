@@ -74,11 +74,11 @@ h1{margin:2px 0 0;font-size:21px;font-weight:600;letter-spacing:-.01em;line-heig
 .fact b{display:block;margin-top:2px;font-size:13.5px;font-weight:600}
 .fact-sub{display:block;font-size:11.5px;color:var(--muted)}
 .d-body{display:flex;flex-direction:column;gap:14px;margin-top:12px}
-.d-info{display:flex;flex-direction:column;gap:12px;min-width:0}
+.d-info,.info-body{display:flex;flex-direction:column;gap:12px;min-width:0}
+.info-toggle{display:none}
 figure{margin:0}
-/* กรอบแผนที่สัดส่วนเดียวกันทุกภาพ (ภาพจริงต่างกันไม่ถึง 1%) กรอบจึงไม่เปลี่ยนขนาดตามภูมิภาค */
-.mapbox{position:relative;width:100%;aspect-ratio:893/548;border:1px solid var(--hair-strong);border-radius:10px;overflow:hidden;background:#05070b;line-height:0}
-.mapbox img{width:100%;height:100%;display:block}
+.mapbox{position:relative;width:100%;aspect-ratio:var(--ratio);border:1px solid var(--hair);border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgb(255 255 255/.055),transparent 72%);line-height:0}
+.mapbox img{width:100%;height:100%;display:block;object-fit:contain}
 .mapbox svg{position:absolute;inset:0;width:100%;height:100%}
 .ring{fill:rgb(239 68 68/.12);stroke:var(--red);stroke-width:3}
 .ring.dim{stroke-width:2;fill:rgb(239 68 68/.06);opacity:.8}
@@ -86,7 +86,9 @@ figure{margin:0}
 .ring2{fill:none;stroke:var(--red);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}
 @keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.5);opacity:0}}
 figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:12px;color:var(--muted);line-height:1.5}
-figcaption .chip{flex:none}
+.map-actions{display:flex;flex:none;gap:6px}
+.full-btn{display:none}
+.legend-more::before{content:" · "}
 h3{margin:0 0 6px;font-size:12.5px;font-weight:600}
 ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:s}
 ol.steps li{counter-increment:s;display:flex;gap:8px;align-items:flex-start;border:1px solid var(--hair);border-radius:8px;padding:5px 8px;background:rgb(255 255 255/.02);font-size:12.5px;line-height:1.55}
@@ -112,16 +114,21 @@ ol.steps b{color:var(--gold);font-weight:600}
 .foot-more{position:absolute;right:0;bottom:calc(100% + 8px);z-index:20;width:min(560px,calc(100vw - 32px));border:1px solid var(--hair-strong);border-radius:12px;background:#0c0c0e;padding:12px 14px;font-size:12px;line-height:1.8}
 
 /* ---------- จับเวลาแข่งล่าบอส ---------- */
-.timer{border:1px solid var(--hair);border-radius:8px;padding:8px 10px;background:rgb(255 255 255/.02);font-size:12.5px}
-.timer-now{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px;font-size:14px}
-.timer-now b{font-weight:600;font-variant-numeric:tabular-nums}
-.timer-forms{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px}
-.timer form{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.timer label{display:flex;align-items:center;gap:6px;color:var(--muted)}
-.timer input{width:62px;height:28px;border-radius:var(--radius);border:1px solid var(--hair-strong);background:rgb(255 255 255/.03);color:var(--fg);font:inherit;text-align:center;outline:none}
+.timer{flex:1 1 260px;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;border:1px solid var(--hair);border-radius:8px;padding:3px 10px;background:rgb(255 255 255/.02);font-size:12px}
+.timer-line{display:flex;align-items:center;height:18px;min-width:0;white-space:nowrap}
+.timer-line>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.timer-now{display:flex;flex:1;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.timer-now b{overflow:hidden;text-overflow:ellipsis;font-weight:600;font-variant-numeric:tabular-nums}
+.timer-line .chip{flex:none;padding:0 8px;line-height:16px;font-size:11px}
+.timer-forms{display:flex;flex-direction:column;gap:2px}
+.timer form{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.timer label{display:flex;align-items:center;gap:5px;color:var(--muted);white-space:nowrap}
+.timer label>span{min-width:82px}
+.timer form .chip{flex:none;padding:1px 9px;white-space:nowrap}
+.timer input{width:48px;height:22px;border-radius:var(--radius);border:1px solid var(--hair-strong);background:rgb(255 255 255/.03);color:var(--fg);font:inherit;text-align:center;outline:none}
 .timer input::placeholder{color:#6f6f6f}
 .timer input:focus{border-color:rgb(255 255 255/.4)}
-.timer-error{margin-top:6px;color:var(--rose)}
+.timer-error{color:var(--rose)}
 .board{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-height:92px;overflow:auto;flex:none}
 .board .chip{font-variant-numeric:tabular-nums}
 .board .chip b{color:var(--fg);font-weight:600}
@@ -166,7 +173,14 @@ kbd{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;border:1px so
 /* ---------- จอคอม: ทั้งหน้าพอดีจอ เลื่อนเฉพาะรายชื่อบอส (ตรงกับ ONE_SCREEN ใน BossFinder) ---------- */
 @media (min-width:1000px) and (min-height:560px){
   html{scrollbar-gutter:auto}
-  .app{height:100vh;height:100dvh;padding:12px 20px 8px;gap:10px}
+  /* บีบกรอบรอบนอกให้เหลือความสูงให้แผนที่มากที่สุด */
+  .app{height:100vh;height:100dvh;padding:7px 12px 4px;gap:7px}
+  .top>div:first-of-type{display:flex;align-items:baseline;gap:10px}
+  .top h1{margin:0}
+  /* คำโปรยยาว (อังกฤษ/จอแคบ) ไม่ให้ดันความสูงเกิน 2 บรรทัด */
+  .sub{font-size:12px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .detail{padding:8px}
+  .foot{padding-top:3px}
   .layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,21vw,380px);grid-template-rows:minmax(0,1fr)}
   .stage{grid-column:1;grid-row:1;min-height:0}
   .stage:empty{border:1px dashed var(--hair);border-radius:16px}
@@ -174,13 +188,38 @@ kbd{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;border:1px so
   .results{flex:1;min-height:0;display:flex;flex-direction:column}
   .list{flex:1;min-height:0;max-height:none}
   .detail{height:100%;display:flex;flex-direction:column;min-height:0}
-  .d-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,30%,340px);grid-template-rows:minmax(0,1fr);margin-top:10px}
-  .d-map{min-height:0;min-width:0}
-  .d-map figure{height:100%;display:flex;flex-direction:column}
-  .mapfit{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
-  .mapbox{width:min(100cqw,calc(100cqh * 893 / 548))}
-  /* เผื่อจอเตี้ยมาก: เลื่อนในคอลัมน์นี้แทนการเลื่อนทั้งหน้า */
-  .d-info{min-height:0;overflow:auto;gap:10px}
+  .d-body{flex:1;min-height:0;flex-direction:row;gap:10px;margin-top:8px}
+  .d-map{flex:1;min-height:0;min-width:0}
+  /* กรอบแผนที่กินพื้นที่ทั้งหมด (ขนาดคงที่ทุกภูมิภาค) คำอธิบายและปุ่มลอยทับมุมแทนการกินความสูง */
+  .d-map figure{position:relative;height:100%}
+  .mapfit{height:100%}
+  .mapbox{height:100%;aspect-ratio:auto}
+  figcaption{position:absolute;inset:8px;align-items:flex-end;margin:0;pointer-events:none}
+  figcaption>span{max-width:60%;border-radius:6px;background:rgb(0 0 0/.6);padding:2px 8px;font-size:11.5px}
+  /* ป้ายแคบสองบรรทัด จะได้ไม่บังช่องแผนที่ */
+  .legend-more{display:block}
+  .legend-more::before{content:none}
+  .legend-top-left figcaption{align-items:flex-start}
+  .map-actions{align-self:flex-start;pointer-events:auto}
+  .legend-bottom-right figcaption{flex-direction:column}
+  .legend-bottom-right .map-actions{order:-1;align-self:flex-end}
+  .map-actions .chip{background:rgb(0 0 0/.65)}
+  .full-btn{display:inline-block}
+  .d-map:fullscreen{background:#000;padding:8px}
+
+  /* แผงรายละเอียดแมพ: สไลด์ย่อเป็นแถบแนวตั้งได้ เนื้อหากว้างคงที่จึงไม่จัดบรรทัดใหม่ระหว่างสไลด์ */
+  .d-body{--info:340px}
+  .d-info{flex:none;width:var(--info);min-height:0;gap:0;overflow:hidden;border:1px solid var(--hair);border-radius:10px;transition:width .22s ease}
+  .d-info.closed{width:40px}
+  .info-toggle{flex:none;display:flex;align-items:center;gap:8px;border:0;border-bottom:1px solid var(--hair);background:rgb(255 255 255/.02);color:inherit;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;padding:7px 10px;cursor:pointer}
+  .info-toggle:hover{background:rgb(255 255 255/.06)}
+  .info-toggle svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .info-action{margin-left:auto;color:var(--muted);font-size:11.5px;font-weight:500}
+  .closed .info-toggle{flex:1;flex-direction:column;border-bottom:0;padding:11px 0}
+  .closed .info-title{writing-mode:vertical-rl}
+  .closed .info-action,.closed .info-body{display:none}
+  /* เผื่อจอเตี้ยมาก: เลื่อนในแผงแทนการเลื่อนทั้งหน้า */
+  .info-body{flex:1;width:calc(var(--info) - 2px);min-height:0;overflow:auto;gap:10px;padding:8px}
 }
 
 /* จอคอมที่ไม่สูงหรือไม่กว้าง (เช่นโน้ตบุ๊ก): บีบส่วนประกอบลง */
@@ -191,7 +230,7 @@ kbd{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;border:1px so
   .d-head h2{font-size:18px}
   .d-en{font-size:13px}
   .fact{padding:4px 10px}
-  .d-info{gap:8px}
+  .info-body{gap:8px}
   ol.steps li{border:0;padding:1px 0;font-size:12px}
   .maps.many{grid-template-columns:repeat(6,minmax(0,1fr))}
   .maps.many .mp-btn{justify-content:center;padding:3px}
@@ -199,37 +238,54 @@ kbd{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;border:1px so
 }
 
 @media (min-width:1000px) and (min-height:560px) and (max-height:650px),(min-width:1000px) and (max-width:1199px) and (min-height:560px){
-  .d-info{gap:5px}
+  .info-body{gap:5px}
   h3{margin-bottom:2px}
-  .timer{padding:4px 8px}
-  .timer-now{margin-top:0;font-size:13px}
-  .timer-forms{margin-top:3px;gap:4px 14px}
-  .timer input{height:24px}
   .spot-info{margin-top:3px;line-height:1.4}
   .fact-sub{display:none}
 }
 
-/* จอคอม: หัวการ์ดและคำบรรยายใต้แผนที่สูงเท่ากันทุกบอส กรอบแผนที่จึงอยู่กับที่ตอนเปลี่ยนตัว (ต้องอยู่ท้ายไฟล์) */
+/* จอคอม: หัวการ์ด (ชื่อ · เวลา · ข้อมูลช่อง) และคำบรรยายใต้แผนที่สูงเท่ากันทุกบอส กรอบแผนที่จึงอยู่กับที่ (ต้องอยู่ท้ายไฟล์) */
 @media (min-width:1000px) and (min-height:560px){
-  .d-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+  .d-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 272px minmax(0,1.7fr);column-gap:14px;align-items:stretch}
+  .d-title{align-self:end;min-width:0}
   .badges{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
   .d-head h2,.d-en{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .d-head h2{line-height:28px}
   .d-head h2.long{font-size:15px}
   .facts{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,.85fr) minmax(0,1.05fr)}
-  .fact b,figcaption>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .fact b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   /* line-height ตายตัว: บรรทัดภาษาไทยกับอังกฤษจะได้สูงเท่ากัน */
   .fact b{line-height:20px}
   .fact-sub{font-size:11px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* ชื่อช่องสูงคงที่สองบรรทัด: ถ้าชื่อหลักยาวจนใช้ครบ ชื่ออังกฤษกำกับจะถูกซ่อน (ชี้เมาส์ดูได้) */
   .spot-name{height:42px;overflow:hidden}
-  figcaption{flex:none;height:36px}
 }
 
-@media (min-width:1000px) and (max-width:1199px) and (min-height:560px){
-  .d-head{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:14px;align-items:start}
+/* จอที่แคบกว่าจอใหญ่: ชื่อช่องเต็มแถวบน (บรรทัดเดียว) อีกสามค่าอยู่แถวล่าง */
+@media (min-width:1000px) and (max-width:1799px) and (min-height:560px){
+  .d-body{--info:310px}
+  .d-head{grid-template-columns:minmax(0,1.15fr) 250px minmax(0,1.2fr);column-gap:10px}
+  .d-head h2.long{font-size:14px}
   .badges{gap:5px}
+  .badges .mono-label{letter-spacing:.02em}
   .badges .tag{padding:2px 7px}
-  .d-head h2.long{font-size:14.5px}
-  .facts{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+  .tag-en{display:none}
+  .facts{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:4px}
+  .fact{padding:2px 7px}
+  .fact .mono-label{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:inherit;font-size:10.5px;line-height:15px;letter-spacing:0;text-transform:none}
+  .fact b{line-height:18px;-webkit-line-clamp:1}
+  .fact.spot{grid-column:1/-1;order:-1}
+  .spot-name{display:flex;align-items:baseline;gap:8px;height:20px}
+  .spot-name b{flex:none;max-width:100%}
+  .spot-name .fact-sub{min-width:0}
+}
+
+/* จอคอมแคบ: ชื่อกับเวลาแถวบน ข้อมูลช่องแถวล่างเต็มความกว้าง */
+@media (min-width:1000px) and (max-width:1279px) and (min-height:560px){
+  .d-body{--info:280px}
+  figcaption{inset:5px}
+  figcaption>span{font-size:10.5px;padding:1px 6px}
+  .d-head{grid-template-columns:minmax(0,1fr) 250px;row-gap:6px}
+  .facts{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,.85fr) minmax(0,1.05fr)}
+  .fact.spot{grid-column:auto;order:0}
 }

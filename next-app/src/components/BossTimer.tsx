@@ -21,23 +21,33 @@ export default function BossTimer({ bossId }: { bossId: string }) {
     setError(null);
   }
 
+  const title = timer.title(ROUND_MINUTES, GAP_MINUTES.min, GAP_MINUTES.max);
+
+  // บรรทัดบนมีอย่างเดียวเสมอ (ข้อความผิด > เวลาที่จับไว้ > หัวข้อ) กล่องจึงสูงเท่าเดิมและแผนที่ไม่ขยับ
   return (
-    <div className="timer">
-      <div className="mono-label">{timer.title(ROUND_MINUTES, GAP_MINUTES.min, GAP_MINUTES.max)}</div>
-      {spawnAt !== undefined && (
-        <div className="timer-now">
-          <b>
-            <TimerText spawnAt={spawnAt} />
-          </b>
-          <button type="button" className="chip" onClick={() => setTimer(bossId, null)}>
-            {timer.clear}
-          </button>
-        </div>
-      )}
+    <div className="timer" title={title}>
+      <div className="timer-line">
+        {error ? (
+          <span className="timer-error" role="alert">
+            {error === "clock" ? timer.badClock : timer.badMinutes(ROUND_MINUTES)}
+          </span>
+        ) : spawnAt !== undefined ? (
+          <span className="timer-now">
+            <b>
+              <TimerText spawnAt={spawnAt} />
+            </b>
+            <button type="button" className="chip" onClick={() => setTimer(bossId, null)}>
+              {timer.clear}
+            </button>
+          </span>
+        ) : (
+          <span className="mono-label">{title}</span>
+        )}
+      </div>
       <div className="timer-forms">
         <form onSubmit={(e) => save(e, spawnFromClock(clock, Date.now()), "clock")}>
           <label>
-            {timer.spawnsAt}
+            <span>{timer.spawnsAt}</span>
             <input inputMode="numeric" placeholder="23:11" value={clock} onChange={(e) => setClock(e.target.value)} />
           </label>
           <button type="submit" className="chip">
@@ -46,7 +56,7 @@ export default function BossTimer({ bossId }: { bossId: string }) {
         </form>
         <form onSubmit={(e) => save(e, spawnFromMinutesLeft(left, Date.now()), "minutes")}>
           <label>
-            {timer.racingLeft}
+            <span>{timer.racingLeft}</span>
             <input inputMode="numeric" placeholder="26" value={left} onChange={(e) => setLeft(e.target.value)} />
             {timer.unit}
           </label>
@@ -55,11 +65,6 @@ export default function BossTimer({ bossId }: { bossId: string }) {
           </button>
         </form>
       </div>
-      {error && (
-        <div className="timer-error" role="alert">
-          {error === "clock" ? timer.badClock : timer.badMinutes(ROUND_MINUTES)}
-        </div>
-      )}
     </div>
   );
 }

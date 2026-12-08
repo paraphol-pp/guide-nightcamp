@@ -31,7 +31,10 @@ export function respawnText(boss: Boss, lang: Lang): string {
 }
 
 /** แปลงตำแหน่ง (x%, y%) จากวิกิเป็นพิกเซลบนภาพภูมิภาค */
-export function mapPosition(region: Region, map: Pick<GameMap, "x" | "y">): { x: number; y: number } {
-  const [refX, refY, px, py] = region.ref;
-  return { x: px + (map.x - refX) * region.sx, y: py + (map.y - refY) * region.sy };
+export function mapPosition(
+  picture: Pick<Region, "ref" | "sx" | "sy">,
+  map: Pick<GameMap, "x" | "y">,
+): { x: number; y: number } {
+  const [refX, refY, px, py] = picture.ref;
+  return { x: px + (map.x - refX) * picture.sx, y: py + (map.y - refY) * picture.sy };
 }
