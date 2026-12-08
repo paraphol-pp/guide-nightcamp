@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Camp · บอสเกิดที่ไหน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ROOC "Obsidian" theme: pure black, hairline borders, mono micro-labels, faint grid */
+:root{
+  --bg:#000; --fg:#fafafa; --card:#060606; --muted:#9a9a9a; --accent:#171717;
+  --hair:rgb(255 255 255/.09); --hair-strong:rgb(255 255 255/.18);
+  --gold:#f5c451; --violet:#8b7cf6; --cyan:#38bdf8; --emerald:#34d399; --rose:#fb7185; --red:#ef4444;
+  --radius:6px;
+}
+*{box-sizing:border-box;border-color:var(--hair);scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.18) transparent}
+html{background:#000;scrollbar-gutter:stable}
+body{margin:0;background:transparent;color:var(--fg);font-family:Inter,"Noto Sans Thai",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-break:strict;overflow-wrap:anywhere}
+.bg{position:fixed;inset:0;z-index:-10;background:#000;pointer-events:none}
+.bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgb(255 255 255/.022) 1px,transparent 1px),linear-gradient(to bottom,rgb(255 255 255/.022) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 90% 75% at 50% 25%,#000 20%,transparent 85%);mask-image:radial-gradient(ellipse 90% 75% at 50% 25%,#000 20%,transparent 85%)}
+.mono-label{font-family:"Geist Mono",ui-monospace,monospace;font-size:10.5px;line-height:1;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+:lang(th) .mono-label{font-family:inherit;text-transform:none;letter-spacing:.02em;line-height:1.5;font-size:12px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 56px}
+@keyframes rise-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rise{animation:rise-in .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+h1{margin:8px 0 0;font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.sub{margin:8px 0 0;max-width:640px;font-size:14px;color:var(--muted);line-height:1.6}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair-strong);border-radius:99px;padding:5px 11px;font-size:12px;color:var(--muted);background:rgb(255 255 255/.03)}
+.dot{width:6px;height:6px;border-radius:99px;background:var(--emerald);box-shadow:0 0 0 0 var(--emerald);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+</style>
+<header class="top rise">
+  <div>
+    <div class="mono-label">Night Camp · Boss Locator</div>
+    <h1>บอสตัวนี้เกิดที่แมพไหน?</h1>
+    <p class="sub">พิมพ์ชื่อบอส หรือชื่อแมพ/ย่านที่เห็นในหน้าต่าง “แข่งล่าบอส” แล้วเว็บจะบอกว่าอยู่แท็บไหน ช่องไหนบนแผนที่ พร้อมวงแดงบนภาพให้ดูเลย (ข้อมูลครบทั้ง 52 บอสจากวิกิเกม)</p>
+  </div>
+  <span class="pill"><span class="dot"></span>เว็บดูอย่างเดียว ไม่ยุ่งกับตัวเกม</span>
+</header>
+
+<style>
+.search{margin-top:22px;position:relative}
+.search input{width:100%;height:48px;border-radius:var(--radius);border:1px solid var(--hair-strong);background:rgb(255 255 255/.03);color:var(--fg);font:inherit;font-size:15px;padding:0 44px 0 42px;outline:none;transition:border-color .15s,background .15s}
+.search input::placeholder{color:#6f6f6f}
+.search input:focus{border-color:rgb(255 255 255/.4);background:rgb(255 255 255/.05)}
+.search input::-webkit-search-cancel-button{display:none}
+.search svg{position:absolute;left:14px;top:15px;width:18px;height:18px;color:var(--muted)}
+.search button{position:absolute;right:8px;top:9px;height:30px;width:30px;border:0;border-radius:4px;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;display:none}
+.search button:hover{background:rgb(255 255 255/.08);color:var(--fg)}
+.search.has button{display:block}
+.hint{margin-top:8px;font-size:12px;color:var(--muted)}
+</style>
+<div class="search rise" style="--i:1">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="q" type="search" autocomplete="off" placeholder="เช่น อิกนิส, กังหันลมร้างริมผา, ทางลงไร่ฟักทอง, Lv 68" aria-label="ค้นหาบอสหรือแมพ">
+  <button id="clr" type="button" aria-label="ล้างคำค้น">×</button>
+</div>
+<div class="hint rise" style="--i:1">ค้นได้จากชื่อบอส (ไทย/อังกฤษ), ชื่อแมพ, ชื่อย่านย่อย, ภูมิภาค หรือเลเวล · มีคำว่า “ย่าน” นำหน้าก็หาเจอ</div>
+
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;margin-top:20px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:1fr}}
+.list{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 120px);overflow:auto;padding-right:4px}
+@media (max-width:860px){.list{max-height:360px}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{border:1px solid var(--hair-strong);background:rgb(255 255 255/.03);color:var(--muted);border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+.chip:hover{color:var(--fg);border-color:rgb(255 255 255/.35)}
+.chip[aria-pressed=true]{color:#000;background:var(--fg);border-color:var(--fg)}
+.card{position:relative;text-align:left;width:100%;border:1px solid var(--hair);border-radius:12px;background:rgb(255 255 255/.02);color:inherit;font:inherit;padding:12px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.card:hover{border-color:var(--hair-strong);background:rgb(255 255 255/.05)}
+.card[aria-pressed=true]{border-color:rgb(255 255 255/.45);background:rgb(255 255 255/.06)}
+.card .row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card .nm{font-size:15px;font-weight:600;letter-spacing:-.005em}
+.lv{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:var(--gold);border:1px solid rgb(245 196 81/.3);background:rgb(245 196 81/.08);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.card .mp{margin-top:5px;font-size:13px;color:var(--muted)}
+.tag{display:inline-block;margin-top:8px;font-size:11.5px;border-radius:99px;padding:2px 9px;border:1px solid var(--hair-strong);color:var(--fg);background:rgb(255 255 255/.04)}
+.r-forest{color:var(--emerald);border-color:rgb(52 211 153/.35);background:rgb(52 211 153/.08)}
+.r-south{color:var(--rose);border-color:rgb(251 113 133/.35);background:rgb(251 113 133/.08)}
+.r-high{color:var(--cyan);border-color:rgb(56 189 248/.35);background:rgb(56 189 248/.08)}
+.r-north{color:#bfdbfe;border-color:rgb(191 219 254/.3);background:rgb(191 219 254/.07)}
+.r-bell{color:var(--violet);border-color:rgb(139 124 246/.4);background:rgb(139 124 246/.1)}
+.empty{border:1px dashed var(--hair-strong);border-radius:12px;padding:28px 16px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7;background-image:repeating-linear-gradient(135deg,rgb(255 255 255/.06) 0 1px,transparent 1px 7px)}
+</style>
+<div class="chips rise" style="--i:1" id="chips" role="group" aria-label="กรองตามภูมิภาค"></div>
+<main class="layout">
+  <div class="rise" style="--i:2"><div id="count" class="mono-label" style="margin-bottom:8px"></div><section class="list" id="list" aria-label="รายชื่อบอส"></section></div>
+  <section id="detail" aria-live="polite"></section>
+</main>
+
+<style>
+.panel{position:relative;border:1px solid rgb(255 255 255/.1);border-radius:16px;background:rgb(24 24 27/.4);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);padding:18px}
+.ticks::before,.ticks::after{content:"";position:absolute;width:9px;height:9px;pointer-events:none;border:0 solid rgb(255 255 255/.55)}
+.ticks::before{left:-1px;top:-1px;border-left-width:1px;border-top-width:1px}
+.ticks::after{right:-1px;bottom:-1px;border-right-width:1px;border-bottom-width:1px}
+.d-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start}
+.d-head h2{margin:6px 0 0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ok{color:var(--emerald);border-color:rgb(52 211 153/.35);background:rgb(52 211 153/.08)}
+.warn{color:var(--gold);border-color:rgb(245 196 81/.35);background:rgb(245 196 81/.08)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:16px}
+.fact{border:1px solid var(--hair);border-radius:8px;padding:10px 12px;background:rgb(255 255 255/.02)}
+.fact b{display:block;margin-top:6px;font-size:14px;font-weight:600}
+.shots{display:grid;gap:14px;margin-top:16px}
+figure{margin:0}
+.mapbox{position:relative;border:1px solid var(--hair-strong);border-radius:10px;overflow:hidden;background:#05070b;line-height:0}
+.mapbox img{width:100%;height:auto;display:block}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.ring{fill:rgb(239 68 68/.12);stroke:var(--red);stroke-width:3}
+.ring.dim{stroke-width:2;fill:rgb(239 68 68/.06);opacity:.8}
+.bnum{font:700 13px "Geist Mono",monospace;fill:#fff;paint-order:stroke;stroke:#b91c1c;stroke-width:5px;stroke-linejoin:round}
+.ring2{fill:none;stroke:var(--red);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}
+.ring.alt{stroke-dasharray:9 7;stroke:var(--gold);fill:rgb(245 196 81/.1)}
+.ring2.alt{stroke:var(--gold)}
+@keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.mlabel{font:600 17px Inter,"Noto Sans Thai",sans-serif;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:5px;stroke-linejoin:round}
+figcaption{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.6}
+h3{margin:22px 0 10px;font-size:13px;font-weight:600}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;border:1px solid var(--hair);border-radius:10px;padding:10px 12px;background:rgb(255 255 255/.02);font-size:14px;line-height:1.55}
+ol.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:99px;border:1px solid var(--hair-strong);display:grid;place-items:center;font-family:"Geist Mono",monospace;font-size:12px;color:var(--gold);background:rgb(245 196 81/.07)}
+ol.steps b{color:var(--gold);font-weight:600}
+.note{margin-top:14px;border:1px solid rgb(245 196 81/.25);background:rgb(245 196 81/.05);color:#fde68a;border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.6}
+.maps{display:grid;gap:8px;margin-top:6px}
+.mp-btn{display:grid;grid-template-columns:28px 1fr;gap:10px;text-align:left;width:100%;border:1px solid var(--hair);border-radius:10px;background:rgb(255 255 255/.02);color:inherit;font:inherit;padding:10px 12px;cursor:pointer}
+.mp-btn:hover{border-color:var(--hair-strong);background:rgb(255 255 255/.05)}
+.mp-btn[aria-pressed=true]{border-color:rgb(239 68 68/.7);background:rgb(239 68 68/.08)}
+.mp-btn .n{width:24px;height:24px;border-radius:99px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;font-family:"Geist Mono",monospace}
+.mp-btn b{font-size:14px;font-weight:600}
+.mp-btn small{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.mp-btn .hit{color:var(--gold)}
+.note.blue{border-color:rgb(56 189 248/.25);background:rgb(56 189 248/.05);color:#bae6fd}
+</style>
+
+<style>
+footer{margin-top:36px;border-top:1px solid var(--hair);padding-top:16px;font-size:12px;color:var(--muted);line-height:1.8}
+footer b{color:#cfcfcf;font-weight:500}
+</style>
+<footer class="rise" style="--i:3">
+  <div class="mono-label" style="margin-bottom:6px">เกี่ยวกับเว็บนี้</div>
+  <b>เว็บแฟนเมดที่ไม่เป็นทางการ</b> ข้อมูลบอส แมพ และชื่อไทยมาจากวิกิของเกม (season SS2 v0.2, อัปเดต 30 พ.ย. 2026) ส่วนตำแหน่งวงแดงคำนวณจากตำแหน่งแมพในวิกิแล้ววางบนภาพแคปแผนที่ของเกม เว็บนี้ไม่อ่านหน้าจอเกม ไม่ต่อกับตัวเกม และไม่ควบคุมตัวละคร · ภาพและชื่อทั้งหมดเป็นของทีมงาน Night Camp<br>
+  บอสสนามส่วนใหญ่เดินเกิดได้หลายแมพในแถบเดียวกัน หน้าต่าง “แข่งล่าบอส” จะบอกว่ารอบนี้อยู่ย่านไหน ให้พิมพ์ชื่อย่านนั้นเพื่อดูว่าอยู่ช่องไหน · ข้อมูลในเกมอาจเปลี่ยนตามอัปเดต
+</footer>
+
+</div>
+
+<script src="data.js"></script>
+<script src="data-en.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
